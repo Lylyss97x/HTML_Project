@@ -1,0 +1,25 @@
+text
+stages:
+  - test
+
+snyk_security_scan:
+  stage: test
+  image: node:latest
+  only:
+    - merge_requests
+  script:
+    # Installer Snyk CLI
+    - npm install -g snyk
+    
+    # S'authentifier avec Snyk
+    - snyk auth $SNYK_TOKEN
+    
+    # Scanner les dépendances (Open Source)
+    - snyk test --severity-threshold=high
+    
+    # Scanner le code source (SAST)
+    - snyk code test --severity-threshold=high
+    
+    # Envoyer les résultats au dashboard Snyk
+    - snyk monitor --project-name=$CI_PROJECT_NAME
+  allow_failure: false
